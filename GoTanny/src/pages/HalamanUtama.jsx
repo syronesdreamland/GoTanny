@@ -91,10 +91,10 @@ const HalamanUtama = () => {
                 <FiArrowRight />
                 Daftar Sekarang
               </Link>
-              <button className={styles.btnSecondary}>
+              <Link to="http://wa.me/6282169972635" className={styles.btnSecondary}>
                 <FiMessageSquare />
                 Hubungi Kami
-              </button>
+              </Link>
             </div>
           </motion.div>
 
@@ -237,10 +237,10 @@ const HalamanUtama = () => {
               <FiArrowRight />
               Daftar Sekarang
             </Link>
-            <button className={styles.btnSecondary}>
-              <FiMessageSquare />
-              Hubungi Kami
-            </button>
+            <Link to="http://wa.me/6282169972635" className={styles.btnSecondary}>
+                <FiMessageSquare />
+                Hubungi Kami
+              </Link>
           </div>
         </motion.div>
       </section>

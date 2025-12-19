@@ -6,13 +6,13 @@ import { getAnalytics } from 'firebase/analytics'
 
 // Firebase configuration for GO TANY
 const firebaseConfig = {
-  apiKey: "AIzaSyCrZQH1wtpPzlhT2iw8d1l8vmrxfs1T7BA",
-  authDomain: "gotanny-ac327.firebaseapp.com",
-  projectId: "gotanny-ac327",
-  storageBucket: "gotanny-ac327.firebasestorage.app",
-  messagingSenderId: "1035713309756",
-  appId: "1:1035713309756:web:fc4c8d40619560d90d6739",
-  measurementId: "G-JPJ0T4WHW1"
+  apiKey: "AIzaSyCYjShWgpOHFSj-wGENl-mvjCosolJgLCo",
+  authDomain: "gotanny-aa209.firebaseapp.com",
+  projectId: "gotanny-aa209",
+  storageBucket: "gotanny-aa209.firebasestorage.app",
+  messagingSenderId: "236319763824",
+  appId: "1:236319763824:web:7f194345ac004c5e2df3b5",
+  measurementId: "G-5ECMJ85XME"
 }
 
 // Initialize Firebase

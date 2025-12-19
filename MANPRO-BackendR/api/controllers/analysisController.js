@@ -28,6 +28,8 @@ exports.analyzeFruitVision = async (req, res) => {
         const possiblePaths = [
             path.join(__dirname, '../../.venv/Scripts/python.exe'),
             path.join(__dirname, '../../.venv/bin/python'),
+            path.join(__dirname, '../../../../.venv/Scripts/python.exe'),
+            path.join(__dirname, '../../../../.venv/bin/python'),
             'python.exe',
             'python'
         ];

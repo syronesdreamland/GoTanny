@@ -1,0 +1,10 @@
+tensorflow
+numpy
+pillow
+fastapi
+uvicorn
+python-multipart
+groq
+python-dotenv
+kagglehub
+scikit-learn

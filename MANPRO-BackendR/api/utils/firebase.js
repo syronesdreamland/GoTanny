@@ -18,9 +18,13 @@ function initFirebase() {
         });
       } else {
         // Fallback to GOOGLE_APPLICATION_CREDENTIALS env var if set
-        admin.initializeApp({
+        const config = {
           credential: admin.credential.applicationDefault(),
-        });
+        };
+        if (process.env.GOOGLE_CLOUD_PROJECT) {
+          config.projectId = process.env.GOOGLE_CLOUD_PROJECT;
+        }
+        admin.initializeApp(config);
       }
     }
     initialized = true;

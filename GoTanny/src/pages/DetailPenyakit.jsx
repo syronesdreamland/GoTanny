@@ -2,6 +2,11 @@ import React, { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { Header, Breadcrumb } from '../components'
 import { getDiseaseById } from '../data/diseaseData'
+import { 
+  FiArrowLeft, FiCamera, FiSearch, FiActivity, FiList, FiCheckCircle, 
+  FiChevronLeft, FiChevronRight, FiAlertTriangle, FiAlertCircle, 
+  FiDroplet, FiInfo, FiBook, FiArrowRight, FiDisc, FiSun
+} from 'react-icons/fi'
 import styles from './DetailPenyakit.module.css'
 
 function DetailPenyakit() {
@@ -31,11 +36,11 @@ function DetailPenyakit() {
         <Header />
         <main className={styles.mainContent}>
           <div className={styles.notFound}>
-            <i className="fas fa-exclamation-circle"></i>
+            <FiAlertCircle size={64} color="#ccc" style={{ marginBottom: '1rem' }} />
             <h2>Penyakit tidak ditemukan</h2>
             <p>Data yang Anda cari tidak tersedia</p>
             <button onClick={() => navigate('/database')} className={styles.backButton}>
-              <i className="fas fa-arrow-left"></i>
+              <FiArrowLeft />
               Kembali ke Database
             </button>
           </div>
@@ -71,28 +76,28 @@ function DetailPenyakit() {
             <div className={styles.scanSteps}>
               <div className={styles.scanStep}>
                 <div className={styles.stepIcon}>
-                  <i className="fas fa-camera"></i>
+                  <FiCamera />
                 </div>
-                <div className={styles.stepArrow}><i className="fas fa-arrow-right"></i></div>
+                <div className={styles.stepArrow}><FiArrowRight /></div>
                 <div className={styles.stepText}>Foto tanaman</div>
               </div>
               <div className={styles.scanStep}>
                 <div className={styles.stepIcon}>
-                  <i className="fas fa-search"></i>
+                  <FiSearch />
                 </div>
-                <div className={styles.stepArrow}><i className="fas fa-arrow-right"></i></div>
+                <div className={styles.stepArrow}><FiArrowRight /></div>
                 <div className={styles.stepText}>Analisis AI</div>
               </div>
               <div className={styles.scanStep}>
                 <div className={styles.stepIcon}>
-                  <i className="fas fa-prescription-bottle"></i>
+                  <FiActivity />
                 </div>
-                <div className={styles.stepArrow}><i className="fas fa-arrow-right"></i></div>
+                <div className={styles.stepArrow}><FiArrowRight /></div>
                 <div className={styles.stepText}>Solusi tepat</div>
               </div>
             </div>
             <button className={styles.scanButtonFull} onClick={() => navigate('/scan')}>
-              <i className="fas fa-camera"></i>
+              <FiCamera />
               Mulai Scan Sekarang
             </button>
           </div>
@@ -100,21 +105,21 @@ function DetailPenyakit() {
           {/* Summary Card */}
           <div className={styles.summaryCard}>
             <h3 className={styles.summaryTitle}>
-              <i className="fas fa-clipboard-list"></i>
+              <FiList />
               Ringkasan Cepat
             </h3>
             <ul className={styles.summaryList}>
               <li>
-                <i className="fas fa-circle"></i>
+                <FiDisc size={10} />
                 <span>Menyerang tanaman {disease.plant}</span>
               </li>
               <li>
-                <i className="fas fa-circle"></i>
+                <FiDisc size={10} />
                 <span>Jenis patogen: {disease.type}</span>
               </li>
               {disease.symptoms && disease.symptoms.slice(0, 2).map((symptom, index) => (
                 <li key={index}>
-                  <i className="fas fa-circle"></i>
+                  <FiDisc size={10} />
                   <span>{symptom}</span>
                 </li>
               ))}
@@ -134,14 +139,14 @@ function DetailPenyakit() {
               />
               <div className={styles.galleryNav}>
                 <button className={styles.galleryBtn} onClick={prevImage}>
-                  <i className="fas fa-chevron-left"></i>
+                  <FiChevronLeft />
                 </button>
                 <button className={styles.galleryBtn} onClick={nextImage}>
-                  <i className="fas fa-chevron-right"></i>
+                  <FiChevronRight />
                 </button>
               </div>
               <div className={styles.diseaseBadge}>
-                <i className="fas fa-exclamation-triangle"></i>
+                <FiAlertTriangle />
                 {disease.plant}
               </div>
             </div>
@@ -150,7 +155,7 @@ function DetailPenyakit() {
           {/* Symptoms Section */}
           <div className={styles.infoSection}>
             <h2 className={styles.infoTitle}>
-              <i className="fas fa-stethoscope"></i>
+              <FiActivity />
               Gejala Penyakit
             </h2>
             <div className={styles.infoContent}>
@@ -158,7 +163,7 @@ function DetailPenyakit() {
               <ul className={styles.infoList}>
                 {disease.symptoms && disease.symptoms.map((symptom, index) => (
                   <li key={index}>
-                    <i className="fas fa-leaf"></i>
+                    <FiDisc />
                     <span>{symptom}</span>
                   </li>
                 ))}
@@ -169,7 +174,7 @@ function DetailPenyakit() {
           {/* Treatment Section */}
           <div className={styles.infoSection}>
             <h2 className={styles.infoTitle}>
-              <i className="fas fa-seedling"></i>
+              <FiSun />
               Pengendalian & Pengobatan
             </h2>
             <div className={styles.infoContent}>
@@ -177,7 +182,7 @@ function DetailPenyakit() {
               <ul className={styles.infoList}>
                 {disease.prevention && disease.prevention.map((item, index) => (
                   <li key={index}>
-                    <i className="fas fa-check-circle"></i>
+                    <FiCheckCircle />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -189,7 +194,7 @@ function DetailPenyakit() {
                   <ul className={styles.infoList}>
                     {disease.treatment.map((item, index) => (
                       <li key={index}>
-                        <i className="fas fa-flask"></i>
+                        <FiDroplet />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -199,7 +204,7 @@ function DetailPenyakit() {
 
               <div className={styles.warningBox}>
                 <div className={styles.warningBoxTitle}>
-                  <i className="fas fa-info-circle"></i>
+                  <FiInfo />
                   Catatan Penting
                 </div>
                 <div className={styles.warningBoxContent}>
@@ -214,7 +219,7 @@ function DetailPenyakit() {
           {/* Additional Info Section */}
           <div className={styles.infoSection}>
             <h2 className={styles.infoTitle}>
-              <i className="fas fa-book"></i>
+              <FiBook />
               Informasi Tambahan
             </h2>
             <div className={styles.infoContent}>

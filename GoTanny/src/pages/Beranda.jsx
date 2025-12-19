@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Header } from '../components'
 import { diseaseData } from '../data/diseaseData'
 import styles from './Beranda.module.css'
 
@@ -8,6 +9,22 @@ const Beranda = () => {
   const [plantFilter, setPlantFilter] = useState('Semua Buah')
   const [diseaseFilter, setDiseaseFilter] = useState('')
   const navigate = useNavigate()
+
+  // Get unique plants and diseases from data
+  const uniquePlants = useMemo(() => {
+    const plants = [...new Set(diseaseData.map(d => d.plant))];
+    return plants.sort();
+  }, []);
+
+  const uniqueDiseases = useMemo(() => {
+    // If a plant is selected, only show diseases for that plant
+    let dataToFilter = diseaseData;
+    if (plantFilter && plantFilter !== 'Semua Buah') {
+      dataToFilter = diseaseData.filter(d => d.plant.toLowerCase() === plantFilter.toLowerCase());
+    }
+    const diseases = [...new Set(dataToFilter.map(d => d.type))];
+    return diseases.sort();
+  }, [plantFilter]);
 
   const filteredData = useMemo(() => {
     return diseaseData.filter(disease => {
@@ -39,28 +56,7 @@ const Beranda = () => {
   return (
     <div className={styles.container}>
       {/* Header */}
-      <header className={styles.header}>
-        <div className={styles.headerContainer}>
-          <div className={styles.logo}>
-            <img src='/gambar/LOGO.png' alt='GO TANY Logo' />
-            <span>GO TANY</span>
-          </div>
-
-          <nav>
-            <ul className={styles.navMenu}>
-              <li><Link to='/beranda'>Beranda</Link></li>
-              <li><a href='#features'>Fitur</a></li>
-              <li><a href='#how'>Cara Kerja</a></li>
-              <li><Link to='/database'>Database Penyakit</Link></li>
-            </ul>
-          </nav>
-
-          <button type='button' className={styles.scanButton} onClick={() => navigate('/scan')}>
-            <i className='fas fa-camera'></i>
-            Scan Buah
-          </button>
-        </div>
-      </header>
+      <Header />
 
       {/* Breadcrumb */}
       <div className={styles.breadcrumb}>
@@ -85,7 +81,6 @@ const Beranda = () => {
               <i className='fas fa-search'></i> Pencarian
             </label>
             <div className={styles.searchWrapper}>
-              <i className='fas fa-search'></i>
               <input 
                 type='text' 
                 className={styles.searchInput} 
@@ -100,17 +95,18 @@ const Beranda = () => {
               <i className='fas fa-seedling'></i> Buah
             </label>
             <div className={styles.selectWrapper}>
-              <i className='fas fa-leaf'></i>
               <select 
                 className={styles.filterSelect} 
                 value={plantFilter}
-                onChange={(e) => setPlantFilter(e.target.value)}
+                onChange={(e) => {
+                  setPlantFilter(e.target.value);
+                  setDiseaseFilter(''); // Reset disease filter when plant changes
+                }}
               >
                 <option value='Semua Buah'>Semua Buah</option>
-                <option value='apple'>Apple</option>
-                <option value='guava'>Guava</option>
-                <option value='mango'>Mango</option>
-                <option value='pomegranate'>Pomegranate</option>
+                {uniquePlants.map(plant => (
+                  <option key={plant} value={plant}>{plant}</option>
+                ))}
               </select>
             </div>
           </div>
@@ -119,16 +115,15 @@ const Beranda = () => {
               <i className='fas fa-virus'></i> Jenis Penyakit
             </label>
             <div className={styles.selectWrapper}>
-              <i className='fas fa-bug'></i>
               <select 
                 className={styles.filterSelect}
                 value={diseaseFilter}
                 onChange={(e) => setDiseaseFilter(e.target.value)}
               >
                 <option value=''>Semua Jenis</option>
-                <option value='anthracnose'>Anthracnose</option>
-                <option value='alternaria'>Alternaria</option>
-                <option value='rot'>Rot</option>
+                {uniqueDiseases.map(type => (
+                  <option key={type} value={type}>{type}</option>
+                ))}
               </select>
             </div>
           </div>

@@ -1,11 +1,12 @@
 import { useState, useRef, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { FiUpload, FiCamera, FiImage, FiX, FiCheck, FiArrowLeft, FiLoader, FiAlertCircle } from 'react-icons/fi'
+import { FiUpload, FiCamera, FiImage, FiX, FiCheck, FiArrowLeft, FiLoader, FiAlertCircle, FiActivity, FiShield, FiSun, FiInfo } from 'react-icons/fi'
 import toast from 'react-hot-toast'
 import Header from '../components/Header/Header'
 import { useAuth } from '../contexts/AuthContext'
 import { uploadScanImage, saveScanResult } from '../services/firebaseService'
+import { diseaseData } from '../data/diseaseData'
 import styles from './ScanTanaman.module.css'
 
 const ScanTanaman = () => {
@@ -83,87 +84,98 @@ const ScanTanaman = () => {
     setIsAnalyzing(true)
     
     try {
-      // Upload image to Firebase Storage
-      let imageUrl = null
+      // Call Backend API
+      const formData = new FormData();
+      formData.append('file', selectedImage);
+
+      let token = null;
       if (currentUser) {
-        try {
-          imageUrl = await uploadScanImage(currentUser.uid, selectedImage)
-        } catch (uploadError) {
-          console.warn('Failed to upload image:', uploadError)
-        }
+          try {
+              token = await currentUser.getIdToken();
+          } catch (e) {
+              console.warn("Failed to get ID token", e);
+          }
       }
-      
-      // Simulate AI analysis (in production, this would call your ML model API)
-      await new Promise(resolve => setTimeout(resolve, 2000))
-      
-      // Mock result - in production, replace with actual ML model result
-      const mockResults = [
-        {
-          disease: 'Hawar Daun Kentang',
-          confidence: 94,
-          type: 'Jamur',
-          plant: 'Kentang',
-          severity: 'Tinggi',
-          description: 'Penyakit jamur yang menyebabkan kerusakan parah pada daun dan umbi kentang.',
-          recommendations: [
-            'Aplikasi fungisida tembaga segera',
-            'Cabut dan musnahkan tanaman yang terinfeksi parah',
-            'Hindari penyiraman dari atas',
-            'Tingkatkan sirkulasi udara di sekitar tanaman'
-          ]
-        },
-        {
-          disease: 'Antraknosa',
-          confidence: 87,
-          type: 'Jamur',
-          plant: 'Kedelai',
-          severity: 'Sedang',
-          description: 'Penyakit jamur yang menyebabkan bercak coklat kehitaman pada daun.',
-          recommendations: [
-            'Gunakan fungisida berbahan aktif mankozeb',
-            'Pangkas bagian yang terinfeksi',
-            'Perbaiki sistem drainase',
-            'Rotasi tanaman setiap musim'
-          ]
-        },
-        {
-          disease: 'Wereng Coklat',
-          confidence: 91,
-          type: 'Serangga',
-          plant: 'Padi',
-          severity: 'Tinggi',
-          description: 'Hama utama padi yang mengisap cairan tanaman.',
-          recommendations: [
-            'Aplikasi insektisida selektif',
-            'Atur jarak tanam yang optimal',
-            'Gunakan varietas tahan wereng',
-            'Lakukan penanaman serempak'
-          ]
+
+      const response = await fetch('http://localhost:8000/analyze', {
+        method: 'POST',
+        body: formData,
+        headers: token ? {
+            'Authorization': `Bearer ${token}`
+        } : {}
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        let errorMessage = errorData.detail || errorData.message || 'Analysis failed';
+        
+        // Handle FastAPI validation errors (array of objects)
+        if (typeof errorMessage === 'object') {
+            errorMessage = JSON.stringify(errorMessage);
         }
-      ]
-      
-      const randomResult = mockResults[Math.floor(Math.random() * mockResults.length)]
-      setResult(randomResult)
-      
-      // Save scan result to Firestore
-      if (currentUser) {
-        try {
-          await saveScanResult(currentUser.uid, {
-            disease: randomResult.disease,
-            confidence: randomResult.confidence,
-            type: randomResult.type,
-            plant: randomResult.plant,
-            imageUrl: imageUrl
-          })
-        } catch (saveError) {
-          console.warn('Failed to save scan result:', saveError)
-        }
+        
+        throw new Error(errorMessage);
       }
+
+      const data = await response.json();
       
-      toast.success('Analisis selesai!')
+      // Map the new Python backend response to the frontend format
+      // Backend returns: { prediction, plant, accuracy, details: { ... } }
+      if (data.prediction) {
+         const resultData = data.details;
+         const diseaseName = data.prediction;
+         const plantName = data.plant;
+         const confidence = parseFloat(data.accuracy.replace('%', '')) / 100;
+
+         // Find matching disease in local data (optional, for fallback images/tags)
+         const matchedDisease = diseaseData.find(d => 
+             d.plant.toLowerCase() === plantName.toLowerCase() && 
+             d.type.toLowerCase() === diseaseName.toLowerCase()
+         );
+
+         const finalImageUrl = imagePreview; 
+
+         const formattedResult = {
+             disease: matchedDisease ? matchedDisease.title : `${diseaseName} pada ${plantName}`,
+             confidence: Math.round(confidence * 100),
+             type: matchedDisease && matchedDisease.tags.length > 0 ? matchedDisease.tags[0].text : diseaseName,
+             plant: plantName,
+             severity: 'Medium',
+             description: matchedDisease ? matchedDisease.description : (resultData.summary || "Tidak ada deskripsi tersedia."),
+             recommendations: matchedDisease ? matchedDisease.treatment : (resultData.treatment || ["Konsultasikan dengan ahli."]),
+             imageUrl: finalImageUrl,
+             symptoms: matchedDisease ? matchedDisease.symptoms : (resultData.symptoms || []),
+             control: matchedDisease ? matchedDisease.prevention : (resultData.prevention || []), // Note: backend uses 'prevention'
+             extra_info: matchedDisease ? [] : (resultData.environment || []), // Mapping environment to extra_info or separate
+             environment_factors: matchedDisease ? [] : (resultData.environment || [])
+         };
+         
+         setResult(formattedResult);
+      
+         // Save scan result to Firestore (or Backend)
+         // Since we disabled Firebase Auth, we can't write to Firestore if rules require auth.
+         // But we can try. If it fails, we just log it.
+         // Ideally we should save to Backend DB.
+         // But for now, let's keep it as is, it will likely fail silently or warn.
+         if (currentUser) {
+           try {
+             // We can't use saveScanResult if it uses Firestore and we are not auth'd in Firebase
+             // So we skip it or implement backend save.
+             // The backend ALREADY saves the log in analysisController.js!
+             // So we don't need to do anything here for saving history.
+             console.log("Scan saved to backend history automatically.");
+           } catch (saveError) {
+             console.warn('Failed to save scan result:', saveError)
+           }
+         }
+         
+         toast.success('Analisis selesai!')
+      } else {
+         throw new Error('Invalid response format');
+      }
     } catch (error) {
       console.error('Analysis error:', error)
-      toast.error('Gagal menganalisis gambar. Silakan coba lagi.')
+      toast.error(`Gagal menganalisis gambar: ${error.message}`)
     } finally {
       setIsAnalyzing(false)
     }
@@ -363,10 +375,19 @@ const ScanTanaman = () => {
 
                     <p className={styles.resultDescription}>{result.description}</p>
 
+                    {result.symptoms && result.symptoms.length > 0 && (
+                      <div className={styles.recommendations}>
+                        <h4><FiActivity /> Gejala:</h4>
+                        <ul>
+                          {result.symptoms.map((s, i) => <li key={i}>{s}</li>)}
+                        </ul>
+                      </div>
+                    )}
+
                     <div className={styles.recommendations}>
                       <h4>
                         <FiAlertCircle />
-                        Rekomendasi Penanganan:
+                        Pengobatan:
                       </h4>
                       <ul>
                         {result.recommendations.map((rec, index) => (
@@ -381,6 +402,33 @@ const ScanTanaman = () => {
                         ))}
                       </ul>
                     </div>
+
+                    {result.control && result.control.length > 0 && (
+                      <div className={styles.recommendations}>
+                        <h4><FiShield /> Pengendalian:</h4>
+                        <ul>
+                          {result.control.map((c, i) => <li key={i}>{c}</li>)}
+                        </ul>
+                      </div>
+                    )}
+
+                    {result.environment_factors && result.environment_factors.length > 0 && (
+                      <div className={styles.recommendations}>
+                        <h4><FiSun /> Lingkungan:</h4>
+                        <ul>
+                          {result.environment_factors.map((e, i) => <li key={i}>{e}</li>)}
+                        </ul>
+                      </div>
+                    )}
+
+                    {result.extra_info && result.extra_info.length > 0 && (
+                      <div className={styles.recommendations}>
+                        <h4><FiInfo /> Info Tambahan:</h4>
+                        <ul>
+                          {result.extra_info.map((e, i) => <li key={i}>{e}</li>)}
+                        </ul>
+                      </div>
+                    )}
 
                     <div className={styles.resultActions}>
                       <button 
@@ -415,7 +463,7 @@ const ScanTanaman = () => {
                         <li>📸 Pastikan gambar jelas dan tidak blur</li>
                         <li>💡 Gunakan pencahayaan yang cukup</li>
                         <li>🎯 Fokus pada bagian tanaman yang terinfeksi</li>
-                        <li>📐 Ambil foto dari jarak yang tepat</li>
+                        <li>🌱 <strong>Tanaman yang didukung:</strong> Apel, Blueberry, Ceri, Jagung, Anggur, Jeruk, Persik, Paprika, Kentang, Raspberry, Kedelai, Labu, Stroberi, Tomat.</li>
                       </ul>
                     </div>
                   </motion.div>

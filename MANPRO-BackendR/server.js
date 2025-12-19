@@ -10,7 +10,13 @@ const analysisRoutes = require('./api/routes/analysis');
 
 // CORS configuration - allow frontend access
 app.use(cors({
-  origin: ['http://localhost:9000', 'https://localhost:9000', 'http://localhost:7000', 'http://127.0.0.1:9000', 'http://localhost:3000', 'http://127.0.0.1:3000'],
+  origin: [
+    'http://localhost:9000', 'https://localhost:9000', 
+    'http://localhost:7000', 'http://127.0.0.1:9000', 
+    'http://localhost:3000', 'http://127.0.0.1:3000',
+    'http://localhost:3001', 'http://127.0.0.1:3001',
+    'http://localhost:5173', 'http://127.0.0.1:5173' // Common Vite ports
+  ],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
@@ -25,11 +31,27 @@ app.use((req, res, next) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/analysis', analysisRoutes);
+app.use('/uploads', express.static('uploads'));
 
 // Connect to MongoDB (optional) — allow Firebase-only setups
 let appDb = null;
 const connectDB = async () => {
-  console.log('Using Firebase-only mode. MongoDB connection skipped.');
+  const useFirebaseAuth = String(process.env.USE_FIREBASE_AUTH || '').toLowerCase() === 'true';
+  
+  if (!useFirebaseAuth) {
+    const authUri = process.env.MONGO_URI_AUTH || 'mongodb://localhost:27017/fruit_auth';
+    try {
+      await mongoose.connect(authUri, {
+        useNewUrlParser: true,
+        useUnifiedTopology: true,
+      });
+      console.log('MongoDB Auth Connected');
+    } catch (err) {
+      console.error('MongoDB Auth Connection Error:', err.message);
+    }
+  } else {
+    console.log('Using Firebase-only mode. MongoDB connection skipped.');
+  }
 };
 
 connectDB().then(() => {
